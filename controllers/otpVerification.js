@@ -19,7 +19,7 @@ const verifyOtp = async (req, res) => {
         
         const result = await otpVerificationService(phone, purpose, otp)
         if(result){
-            res.status(200).json({
+            return res.status(200).json({
                 message: "OTP Verified successfully"
             })
         }

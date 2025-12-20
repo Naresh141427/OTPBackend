@@ -10,22 +10,22 @@ const client = twilio(
 
 async function sendOtpSms(phone,otp){
     if(env.NODE_ENV === "production"){
-    try {
+        try {
 
-        const message = await client.messages.create({
-            body: `Your OTP for edupro login ${otp}, valid for 5 min.`,
-            from: env.SMS.TWILIO_PHONE,
-            to: phone.startsWith("+") ? phone : `+91${phone}`
-        })
+            const message = await client.messages.create({
+                body: `Your OTP for edupro login ${otp}, valid for 5 min.`,
+                from: env.SMS.TWILIO_PHONE,
+                to: phone.toString().startsWith("+") ? phone : `+91${phone}`
+            })
 
-        console.log(message.sid)
-        return message.sid
-    
+            console.log(message.sid)
+            return message.sid
         
-    } catch (err) {
-        console.log("Error while sending otp: ", err.message)
         
-    }
+        } catch (err) {
+            console.log("Error while sending otp: ", err.message)
+            
+        }
     }else{
         console.log(`Your OTP for edupro login ${otp}, valid for 5 min.`)
     }

@@ -26,7 +26,5 @@ module.exports = {
         TWILIO_PHONE: process.env.TWILIO_PHONE_NUMBER
     },
 
-    NODE_ENV: process.env.NODE_ENV
-
 
 }

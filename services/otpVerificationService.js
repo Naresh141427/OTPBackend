@@ -1,12 +1,15 @@
 const hashOtp = require("../config/hashOtp")
-const { getLatestValidOtp, markOtpAsUsed } = require("../repositories/otpRepository")
+const otpModel = require("../models/otpModel")
 
 
 
 
-const otpVerificationService = async (phone, purspose, otp)=>{
 
-    const otpRecord = await getLatestValidOtp(phone, purspose)
+const normalizePhone = require("../config/phoneFormat")
+
+const otpVerificationService = async (phone, purpose, otp)=>{
+    const phoneNormalized = normalizePhone(phone)
+    const otpRecord = await otpModel.getLatestValidOtp(phoneNormalized, purpose)
 
     if(!otpRecord){
         throw new Error("OTP not found or already used")
@@ -16,12 +19,12 @@ const otpVerificationService = async (phone, purspose, otp)=>{
         throw new Error("OTP expired")
     }
 
-    const hashUserOtp = hashOtp(phone, otp)
+    const hashUserOtp = hashOtp(phoneNormalized, otp)
     if(hashUserOtp !== otpRecord.otp_hash){
         throw new Error("Invalid OTP")
     }
 
-    await markOtpAsUsed(otpRecord.id)
+    await otpModel.markOtpAsUsed(otpRecord.id)
 
     return true
 

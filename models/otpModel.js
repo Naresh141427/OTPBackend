@@ -1,10 +1,24 @@
 const db = require("../config/db")
 
-const getLatestValidOtp = async(phone, purpose) => {
+module.exports = {
+
+    async createOtpRecord(phone, hashedOtp, purpose ,expiresAt){
+        const [result] = await db.execute(
+        `
+            INSERT INTO otp_verifications(phone,otp_hash,purpose,expires_at)
+            VALUES (?, ?, ?, ?)
+        `,
+        [phone, hashedOtp, purpose ,expiresAt]
+        )
+
+        return result.affectedRows
+    },
+
+    async getLatestValidOtp (phone, purpose)  {
 
     const [rows] = await db.execute(
         `
-            SELECT id,phone,otp_hash,expires_at,created_at
+            SELECT *
             FROM otp_verifications
             WHERE
                 phone = ? AND 
@@ -19,10 +33,10 @@ const getLatestValidOtp = async(phone, purpose) => {
     )
 
     return rows[0]
-}
+},
 
 
-const markOtpAsUsed = async (id) => {
+async markOtpAsUsed (id) {
     await db.execute(
         `
             UPDATE otp_verifications
@@ -34,7 +48,5 @@ const markOtpAsUsed = async (id) => {
     )
 }
 
-module.exports = {
-    getLatestValidOtp,
-    markOtpAsUsed
+    
 }

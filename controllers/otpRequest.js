@@ -1,11 +1,13 @@
 const {validationResult} = require("express-validator")
-const { requestOtpService } = require("../services/otpRequest")
+const { requestOtpService } = require("../services/otpRequestService")
+
 
 
 
 const requestOtp = async(req, res) => {
 
-    const errors = validationResult(req)
+    try {
+        const errors = validationResult(req)
 
     if(!errors.isEmpty()){
         return res.status(400).json({
@@ -18,9 +20,19 @@ const requestOtp = async(req, res) => {
     await requestOtpService(phone, purpose)
 
     res.status(200).json({
-        message: "request sent successfully"
+        message: "OTP sent successfully"
     })
     
+        
+    } catch (err) {
+        console.error("Error while reqesting otp", err.message);
+        if(err.message === "An unexpired OTP already exists for this phone number and purpose"){
+            return res.status(400).json({
+                message: err.message
+            })
+        }
+        
+    }
 
 }
 
